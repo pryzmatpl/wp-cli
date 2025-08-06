@@ -1102,7 +1102,7 @@ function get_home_dir() {
  * @return string String with trailing slash added.
  */
 function trailingslashit( $string ) {
-	if ( ! is_string( $string ) ) {
+	if ( ! is_string( $string ) || empty( $string ) ) {
 		return '/';
 	}
 
@@ -1125,6 +1125,10 @@ function trailingslashit( $string ) {
  * @return string Normalized path.
  */
 function normalize_path( $path ) {
+	if ( ! is_string( $path ) || empty( $path ) ) {
+		return '/';
+	}
+
 	$path = str_replace( '\\', '/', $path );
 	$path = (string) preg_replace( '|(?<=.)/+|', '/', $path );
 	if ( ':' === substr( $path, 1, 1 ) ) {
