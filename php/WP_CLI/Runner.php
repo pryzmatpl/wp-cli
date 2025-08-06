@@ -280,6 +280,27 @@ class Runner {
 				$path = getcwd() . '/' . $path;
 			}
 
+			// Validate that the provided path contains a WordPress installation
+			if ( ! file_exists( $path ) ) {
+				WP_CLI::error( "The path '{$path}' does not exist." );
+			}
+
+			if ( ! is_dir( $path ) ) {
+				WP_CLI::error( "The path '{$path}' is not a directory." );
+			}
+
+			// Check for WordPress files
+			$wp_config_exists = file_exists( $path . '/wp-config.php' );
+			$wp_load_exists = file_exists( $path . '/wp-load.php' );
+			$index_exists = file_exists( $path . '/index.php' );
+
+			if ( ! $wp_config_exists && ! $wp_load_exists && ! $index_exists ) {
+				WP_CLI::error( 
+					"The path '{$path}' does not contain a WordPress installation.\n" .
+					"WordPress files (wp-config.php, wp-load.php, or index.php) not found."
+				);
+			}
+
 			return $path;
 		}
 
@@ -317,6 +338,11 @@ class Runner {
 	 * @param string $path
 	 */
 	private static function set_wp_root( $path ) {
+		// Validate that path is not empty
+		if ( empty( $path ) ) {
+			WP_CLI::error( 'Path cannot be empty.' );
+		}
+
 		if ( ! defined( 'ABSPATH' ) ) {
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Declaring a WP native constant.
 			define( 'ABSPATH', Utils\normalize_path( Utils\trailingslashit( $path ) ) );
